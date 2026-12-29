@@ -1,11 +1,17 @@
 // Service worker: keeps the app shell available offline. Weather and flight
 // requests always go to the network, so data is never served stale from here.
-const CACHE = 'rdv-shell-v5';
+const CACHE = 'rdv-shell-v6';
 const SHELL = [
   './',
   'index.html',
   'manifest.webmanifest',
   'css/style.css',
+  'css/fonts/barlow-latin-400-normal.woff2',
+  'css/fonts/barlow-latin-500-normal.woff2',
+  'css/fonts/barlow-latin-600-normal.woff2',
+  'css/fonts/barlow-semi-condensed-latin-500-normal.woff2',
+  'css/fonts/barlow-semi-condensed-latin-600-normal.woff2',
+  'css/fonts/barlow-semi-condensed-latin-700-normal.woff2',
   'js/app.js',
   'js/basemap.js',
   'js/cities.js',

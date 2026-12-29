@@ -496,20 +496,22 @@ onLangChange((code) => {
 // ---------------------------------------------------------------------------
 // Animation loop
 
+// 30 frames a second is enough for this map and halves the work (and the battery) of 60.
+const FRAME_MS = 1000 / 30;
 let lastFrame = performance.now();
 let lastSimTick = 0;
 function loop(now) {
   requestAnimationFrame(loop);
+  if (document.hidden || now - lastFrame < FRAME_MS - 2) return;
   const dt = Math.min(0.1, (now - lastFrame) / 1000);
   lastFrame = now;
-  if (document.hidden) return;
 
   if (state.playing && state.field) {
     state.t += dt * PLAY_RATE;
     if (state.t > state.field.times.length - 1) state.t = 0;
     applyTime(false);
   }
-  wind.frame();
+  wind.frame(dt * 60);
   if (sim && state.flightsOn && now - lastSimTick > 1000) {
     lastSimTick = now;
     sim.tick(now);

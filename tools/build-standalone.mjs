@@ -29,13 +29,21 @@ const [html, appCss, leafletCss, leafletJs, topojsonJs, lottieJs, basemap, icon]
   read('icons/icon.svg'),
 ]);
 
+// The fonts go inside the file too, so it still works on its own.
+const fontFiles = [...appCss.matchAll(/url\('(fonts\/[^']+)'\)/g)].map((m) => m[1]);
+let inlinedCss = appCss;
+for (const f of fontFiles) {
+  const data = (await readFile(new URL(`css/${f}`, root))).toString('base64');
+  inlinedCss = inlinedCss.replace(`url('${f}')`, () => `url('data:font/woff2;base64,${data}')`);
+}
+
 const iconUri = `data:image/svg+xml,${encodeURIComponent(icon)}`;
 let out = html
   .replace(/\s*<link rel="manifest"[^>]*>/, '')
   .replace(/\s*<link rel="apple-touch-icon"[^>]*>/, '')
   .replace(/<link rel="icon"[^>]*>/, `<link rel="icon" href="${iconUri}">`)
   .replace('<link rel="stylesheet" href="vendor/leaflet/leaflet.css">', () => `<style>${leafletCss}</style>`)
-  .replace('<link rel="stylesheet" href="css/style.css">', () => `<style>${appCss}</style>`)
+  .replace('<link rel="stylesheet" href="css/style.css">', () => `<style>${inlinedCss}</style>`)
   .replace('<script src="vendor/leaflet/leaflet.js"></script>', () => inlineScript(leafletJs))
   .replace('<script src="vendor/topojson-client.min.js"></script>', () => inlineScript(topojsonJs) + '\n' + inlineScript(lottieJs))
   .replace('<script type="module" src="js/app.js"></script>', () =>

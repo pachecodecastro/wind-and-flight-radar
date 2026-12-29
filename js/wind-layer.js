@@ -192,17 +192,19 @@ export class WindLayer {
   }
 
   // Called once per animation frame by the app loop.
-  frame() {
+  // `steps` is the time since the last frame in 60ths of a second, so the wind moves and
+  // fades at the same speed whatever the frame rate.
+  frame(steps = 1) {
     if (!this.ready || this.reducedMotion) return;
     const ctx = this.pctx;
     ctx.globalCompositeOperation = 'destination-in';
-    ctx.fillStyle = `rgba(0,0,0,${FADE})`;
+    ctx.fillStyle = `rgba(0,0,0,${FADE ** steps})`;
     ctx.fillRect(0, 0, this.W, this.H);
     ctx.globalCompositeOperation = 'source-over';
 
     const paths = SPEED_BUCKETS.map(() => new Path2D());
     const out = this._out;
-    const k = this.speedK;
+    const k = this.speedK * steps;
     for (let p = 0; p < this.px.length; p++) {
       const x = this.px[p];
       const y = this.py[p];
@@ -219,7 +221,7 @@ export class WindLayer {
       paths[b].lineTo(nx, ny);
       this.px[p] = nx;
       this.py[p] = ny;
-      this.age[p] += 1;
+      this.age[p] += steps;
     }
     ctx.lineWidth = 1.15;
     ctx.lineCap = 'round';
